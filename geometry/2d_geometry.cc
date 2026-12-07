@@ -1,12 +1,3 @@
-#include <algorithm>
-#include <cmath>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <deque>
-#include <random>
-#include <utility>
-#include <vector>
 
 /****************************** 0. 基础定义与精度控制 ******************************/
 
@@ -26,7 +17,7 @@ inline flt cmp(flt a, flt b, flt e = eps) {
 // 符号函数：小于 -e 返回 -1，大于 e 返回 1，否则返回 0，O(1)
 inline int sgn(flt x, flt e = eps) { return x < -e ? -1 : (x > e); }
 
-// 修正接近 0 的浮点误差（常用于 sqrt 前防止出现 -1e-15），O(1)
+// 修正接近 0 的浮点误差（用于 sqrt 前防止出现 -1e-15），O(1)
 inline flt fix(flt x, flt e = eps) { return cmp(x, 0, e); }
 
 struct point {
@@ -206,7 +197,7 @@ bool intersect(const point& A, const point& B, const point& O, flt r, point& P,
   return true;
 }
 
-// 求三角形外心（需保证 A, B, C 不共线），O(1)
+// 求三角形外心（需要保证 A, B, C 不共线），O(1)
 point Circumcenter(const point& A, const point& B, const point& C) {
   point a = B - A, b = C - A;
   flt d = 2.0 * a.det(b);
@@ -302,7 +293,7 @@ flt CircleTriArea(const point& O, flt r, const point& A, const point& B) {
 flt CirclePolyArea(const point& O, flt r, const poly_t& poly) {
   flt ans = 0;
   int n = (int)poly.size();
-  for (int i = 0; i < n; ++i) {
+  for (int i = 0; i < n; i++) {
     ans += CircleTriArea(O, r, poly[i], poly[(i + 1) % n]);
   }
   return fabs(ans);
@@ -315,7 +306,7 @@ std::pair<point, flt> MinEnclosingCircle(poly_t pts) {
   std::shuffle(pts.begin(), pts.end(), rng);
   point O = pts[0];
   flt r = 0;
-  for (int i = 1; i < (int)pts.size(); ++i) {
+  for (int i = 1; i < (int)pts.size(); i++) {
     if (sgn((pts[i] - O).norm() - r) > 0) {
       O = pts[i], r = 0;
       for (int j = 0; j < i; ++j) {
@@ -341,7 +332,7 @@ std::pair<point, flt> MinEnclosingCircle(poly_t pts) {
 flt PolySignedArea(const poly_t& p) {
   flt res = 0;
   int n = (int)p.size();
-  for (int i = 0; i < n; ++i) res += p[i].det(p[(i + 1) % n]);
+  for (int i = 0; i < n; i++) res += p[i].det(p[(i + 1) % n]);
   return res * 0.5;
 }
 
@@ -352,7 +343,7 @@ flt PolyArea(const poly_t& p) { return fabs(PolySignedArea(p)); }
 flt PolyPerimeter(const poly_t& p) {
   flt res = 0;
   int n = (int)p.size();
-  for (int i = 0; i < n; ++i) res += (p[(i + 1) % n] - p[i]).norm();
+  for (int i = 0; i < n; i++) res += (p[(i + 1) % n] - p[i]).norm();
   return res;
 }
 
@@ -361,7 +352,7 @@ point PolyCentroid(const poly_t& p) {
   point res(0, 0);
   flt area2 = 0;
   int n = (int)p.size();
-  for (int i = 0; i < n; ++i) {
+  for (int i = 0; i < n; i++) {
     const point &a = p[i], &b = p[(i + 1) % n];
     flt cr = a.det(b);
     res = res + (a + b) * cr;
@@ -373,7 +364,7 @@ point PolyCentroid(const poly_t& p) {
 // 判断点 O 与任意简单多边形 p 的位置关系（转角法）：2 边上，1 内部，0 外部，O(n)
 int PointInPoly(const poly_t& p, const point& O) {
   int wn = 0, n = (int)p.size();
-  for (int i = 0; i < n; ++i) {
+  for (int i = 0; i < n; i++) {
     const point &a = p[i], &b = p[(i + 1) % n];
     if (OnSeg(a, b, O)) return 2;
     int k = sgn((b - a).det(O - a));
@@ -413,7 +404,7 @@ int PointInConvex(const poly_t& p, const point& O) {
 poly_t ConvexCut(const poly_t& p, const point& A, const point& B) {
   poly_t res;
   int n = (int)p.size();
-  for (int i = 0; i < n; ++i) {
+  for (int i = 0; i < n; i++) {
     const point &u = p[i], &v = p[(i + 1) % n];
     int s1 = sgn((B - A).det(u - A));
     int s2 = sgn((B - A).det(v - A));
@@ -437,7 +428,7 @@ poly_t ConvexHull(poly_t pts) {
   if (n <= 2) return pts;
   poly_t res(2 * n);
   int k = 0;
-  for (int i = 0; i < n; ++i) {
+  for (int i = 0; i < n; i++) {
     while (k >= 2 && sgn((res[k - 1] - res[k - 2]).det(pts[i] - res[k - 2])) <= 0)
       --k;
     res[k++] = pts[i];
@@ -451,13 +442,13 @@ poly_t ConvexHull(poly_t pts) {
   return res;
 }
 
-// 旋转卡壳求凸包直径（最远点对距离），输入需为逆时针凸包，O(n)
+// 旋转卡壳求凸包直径（最远点对距离），输入需要为逆时针凸包，O(n)
 flt ConvexDiameter(const poly_t& p) {
   int n = (int)p.size();
   if (n <= 1) return 0;
   if (n == 2) return (p[0] - p[1]).norm();
   flt ans = 0;
-  for (int i = 0, j = 1; i < n; ++i) {
+  for (int i = 0, j = 1; i < n; i++) {
     int ni = (i + 1) % n;
     while (sgn((p[ni] - p[i]).det(p[(j + 1) % n] - p[j])) > 0) {
       j = (j + 1) % n;
@@ -468,12 +459,12 @@ flt ConvexDiameter(const poly_t& p) {
   return sqrt(ans);
 }
 
-// 旋转卡壳求凸包最小矩形面积覆盖，输入需为逆时针凸包（点数 >= 3），O(n)
+// 旋转卡壳求凸包最小矩形面积覆盖，输入需要为逆时针凸包（点数 >= 3），O(n)
 flt MinBoundingRect(const poly_t& p) {
   int n = (int)p.size();
   if (n < 3) return 0;
   flt ans = inf;
-  for (int i = 0, j = 1, r = 1, l = 0; i < n; ++i) {
+  for (int i = 0, j = 1, r = 1, l = 0; i < n; i++) {
     int ni = (i + 1) % n;
     point e = (p[ni] - p[i]).trunc();
     while (sgn(e.det(p[(j + 1) % n] - p[j])) > 0) j = (j + 1) % n;
@@ -492,7 +483,7 @@ poly_t MinkowskiSum(poly_t A, poly_t B) {
   if (A.empty() || B.empty()) return {};
   auto reorder = [](poly_t& p) {
     int idx = 0;
-    for (int i = 1; i < (int)p.size(); ++i) {
+    for (int i = 1; i < (int)p.size(); i++) {
       if (cmp(p[i].y, p[idx].y) < 0 ||
           (cmp(p[i].y, p[idx].y) == 0 && cmp(p[i].x, p[idx].x) < 0))
         idx = i;
@@ -503,8 +494,8 @@ poly_t MinkowskiSum(poly_t A, poly_t B) {
   reorder(B);
   int n = (int)A.size(), m = (int)B.size();
   poly_t e1(n), e2(m);
-  for (int i = 0; i < n; ++i) e1[i] = A[(i + 1) % n] - A[i];
-  for (int i = 0; i < m; ++i) e2[i] = B[(i + 1) % m] - B[i];
+  for (int i = 0; i < n; i++) e1[i] = A[(i + 1) % n] - A[i];
+  for (int i = 0; i < m; i++) e2[i] = B[(i + 1) % m] - B[i];
   poly_t res;
   point cur = A[0] + B[0];
   res.push_back(cur);
@@ -551,11 +542,11 @@ struct HalfPlane {
 };
 
 // S&I 算法求半平面交，返回逆时针凸多边形顶点集（交集为空返回空集），O(n log n)
-// 注意：若区域可能无界，调用前需先加 4 条超大包围盒半平面
+// 注意：若区域可能无界，调用前需要先加 4 条超大包围盒半平面
 poly_t HalfPlaneInter(std::vector<HalfPlane> hp) {
   std::sort(hp.begin(), hp.end());
   int m = 0;
-  for (int i = 0; i < (int)hp.size(); ++i) {
+  for (int i = 0; i < (int)hp.size(); i++) {
     if (m > 0 && sgn(hp[i].v.det(hp[m - 1].v)) == 0 &&
         sgn(hp[i].v.dot(hp[m - 1].v)) > 0) {
       continue;
@@ -569,7 +560,7 @@ poly_t HalfPlaneInter(std::vector<HalfPlane> hp) {
     return P;
   };
   std::deque<HalfPlane> q;
-  for (int i = 0; i < m; ++i) {
+  for (int i = 0; i < m; i++) {
     while (q.size() > 1 && !hp[i].OnLeft(inter(q.back(), q[q.size() - 2])))
       q.pop_back();
     while (q.size() > 1 && !hp[i].OnLeft(inter(q.front(), q[1])))
@@ -583,7 +574,7 @@ poly_t HalfPlaneInter(std::vector<HalfPlane> hp) {
     q.pop_front();
   if (q.size() < 3) return {};
   poly_t res;
-  for (int i = 0; i < (int)q.size(); ++i) {
+  for (int i = 0; i < (int)q.size(); i++) {
     res.push_back(inter(q[i], q[(i + 1) % q.size()]));
   }
   return res;
@@ -607,12 +598,12 @@ flt ClosestPair(poly_t pts) {
     }
     while (p1 < mid) buf[k++] = pts[p1++];
     while (p2 < r) buf[k++] = pts[p2++];
-    for (int i = l; i < r; ++i) pts[i] = buf[i];
+    for (int i = l; i < r; i++) pts[i] = buf[i];
     int cnt = 0;
-    for (int i = l; i < r; ++i) {
+    for (int i = l; i < r; i++) {
       if (fabs(pts[i].x - midx) < d) strip[cnt++] = pts[i];
     }
-    for (int i = 0; i < cnt; ++i) {
+    for (int i = 0; i < cnt; i++) {
       for (int j = i + 1; j < cnt && strip[j].y - strip[i].y < d; ++j) {
         d = std::min(d, (strip[i] - strip[j]).norm());
       }
